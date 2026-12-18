@@ -5,7 +5,8 @@
   Soft: het rad kiest een soort date, daarna een idee en soms een extra
   regel. Hot/Hard/Extreem: het rad kiest een plek (8 vakken uit de plekken
   van dat niveau), daarna wie, een actie en soms een tijd. Bij de stenen
-  bepaalt de eerste steen wie (1-3 Wout, 4-6 Davinia).
+  bepaalt de eerste steen wie (1-3 Wout, 4-6 Davinia). Een actie met 'W:' of
+  'D:' ervoor komt alleen als Wout of Davinia hem doet.
   Via de database gaan alleen nummers (vakken, keuzes, draaihoek).
 */
 (function () {
@@ -22,11 +23,18 @@
   const ander = (n) => (n === 'wout' ? 'davinia' : 'wout');
   const willekeurig = (n) => Math.floor(Math.random() * n);
 
-  function trek(lijst, sleutel) {
+  // 'W:' / 'D:' vooraan een actie = alleen voor Wout / Davinia
+  const voorWie = (actie) => (/^([WD]):/.exec(actie) || [])[1] || null;
+  const zonderWie = (actie) => actie.replace(/^[WD]:/, '');
+
+  function trek(lijst, sleutel, past = () => true) {
     let weg;
     try { weg = new Set(JSON.parse(localStorage.getItem(STAPEL + sleutel)) || []); } catch (e) { weg = new Set(); }
-    let over = lijst.map((_, i) => i).filter((i) => !weg.has(i));
-    if (!over.length) { weg = new Set(); over = lijst.map((_, i) => i); }
+    let over = lijst.map((_, i) => i).filter((i) => !weg.has(i) && past(lijst[i]));
+    if (!over.length) {
+      weg = new Set([...weg].filter((i) => lijst[i] !== undefined && !past(lijst[i])));
+      over = lijst.map((_, i) => i).filter((i) => past(lijst[i]));
+    }
     const i = over[willekeurig(over.length)];
     weg.add(i);
     try { localStorage.setItem(STAPEL + sleutel, JSON.stringify(weg.size >= lijst.length ? [] : [...weg])); } catch (e) { /* niets */ }
@@ -55,9 +63,10 @@
       const plekken = geheim.plekken.map((p, i) => [p, i]).filter(([p]) => p.n <= n).map(([, i]) => i);
       worp.vakken = hussel(plekken).slice(0, 8);
       worp.vak = willekeurig(worp.vakken.length);
-      worp.item = trek(geheim[n].acties, String(n));
       worp.tijd = Math.random() < 0.6 ? willekeurig(geheim.tijden.length) : -1;
       worp.wie = stenen[0] <= 3 ? 'wout' : 'davinia';
+      const letter = worp.wie === 'wout' ? 'W' : 'D';
+      worp.item = trek(geheim[n].acties, String(n), (a) => !voorWie(a) || voorWie(a) === letter);
     }
     return ctx.zet((s) => {
       if (s.fase !== 'rad') return undefined;
@@ -136,7 +145,7 @@
     const plek = g.plekken[worp.vakken[worp.vak]];
     const kop = el('div', 'rd-chips');
     kop.append(el('span', 'rd-chip', `${NAMEN[worp.wie]} → ${NAMEN[ander(worp.wie)]}`), el('span', 'rd-chip', `📍 ${plek.k}`));
-    kaart.append(kop, el('p', 'rd-tekst', `${vul(g[worp.n].acties[worp.item])}, ${plek.l}.`));
+    kaart.append(kop, el('p', 'rd-tekst', `${vul(zonderWie(g[worp.n].acties[worp.item]))}, ${plek.l}.`));
     if (worp.tijd >= 0) kaart.append(el('p', 'rd-extra', `⏱ ${vul(g.tijden[worp.tijd])}`));
     return kaart;
   }

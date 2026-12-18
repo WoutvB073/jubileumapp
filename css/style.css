@@ -4198,8 +4198,7 @@ html[data-thema="donker"] .rd-t1 { background: radial-gradient(circle at 50% 40%
 .zj-status { margin: 0; text-align: center; font-weight: 800; opacity: 0.9; }
 .zj-door { margin: 16px 0 4px; text-align: center; font-size: 19px; font-weight: 800; line-height: 1.4; }
 .zj-ikben { background: #fff; color: #8a3a6a; }
-.zj-oordeel { margin: 0; text-align: center; font-size: 19px; font-weight: 900; }
-.zj-oordeel.zelfde { animation: dw-tik 0.5s ease 2; }
+.zj-samen { margin: 0; text-align: center; font-size: 19px; font-weight: 900; }
 html[data-thema="donker"] .zj-optie { background: rgba(38, 30, 39, 0.94); color: var(--tekst); }
 
 /* Koppelspellen: Plekken */

@@ -3,7 +3,8 @@
   ------------------------------------------------------------
   Twee keuzes. Online kiezen we allebei tegelijk; op één telefoon om de
   beurt, met een doorgeefscherm, zodat de eerste keuze verborgen blijft.
-  Daarna zien we of we hetzelfde kozen. Niveau kiezen of Mix.
+  Daarna staan beide keuzes er, zonder goed of fout: alleen of we hetzelfde
+  kozen of iets anders. Niveau kiezen of Mix.
   Vragen komen pas terug als alles van dat niveau geweest is.
   Via de database gaan alleen nummers en keuzes (0 of 1).
 */
@@ -11,8 +12,8 @@
   'use strict';
 
   const STAPEL = 'jubileum.stapel.koppel-zjl-';
-  const ZELFDE = ['Zelfde keuze 🎉', 'Zelfde keuze. Natuurlijk 😁', 'Eens! Dat schrijf ik op 😂'];
-  const ANDERS = ['Andere keuze 😂', 'Niet eens. Daar hebben we het nog over 😂', 'Andere keuze. Interessant 🫡'];
+  const ZELFDE = 'Wout en Davinia kozen hetzelfde';
+  const ANDERS = 'Wout en Davinia kozen iets anders';
   let getoond = null;
   let laatsteK = null;
 
@@ -79,7 +80,7 @@
       const k = el('div', 'quiz-uitslag-kaart dw-start');
       k.append(
         el('h3', 'sier', 'Zou je liever'),
-        el('p', 'quiz-slot', 'Twee keuzes, en pas daarna zien we of we hetzelfde kozen. Valsspieken is voor watjes 😂'),
+        el('p', 'quiz-slot', 'Kies wat jij het liefst wilt. Er is geen goed of fout. Daarna zien we wat de ander koos.'),
         ctx.niveauKiezer({
           mix: true,
           opKies: (n) => ctx.zet((st) => { st.niveau = n; st.fase = 'vraag'; st.vraag = null; return st; }),
@@ -135,7 +136,7 @@
       scherm.append(kaart);
     } else if (!allebei) {
       const mijnKeuze = gekozen(wie) ? keuze[wie] : null;
-      if (ctx.lokaal) kaart.append(el('p', 'zj-wie', `${NAMEN[wie]}, jij kiest`));
+      kaart.append(el('p', 'zj-wie', `${NAMEN[wie]}, jij kiest`));
       const opties = el('div', 'zj-opties');
       [a, b].forEach((tekst, c) => {
         if (c === 1) opties.append(el('span', 'zj-of', 'of'));
@@ -162,8 +163,7 @@
         o.append(namen);
         opties.append(o);
       });
-      const lijstje = zelfde ? ZELFDE : ANDERS;
-      kaart.append(opties, el('p', 'zj-oordeel' + (zelfde ? ' zelfde' : ''), lijstje[s.vraag.k % lijstje.length]));
+      kaart.append(opties, el('p', 'zj-samen', zelfde ? ZELFDE : ANDERS));
       scherm.append(kaart, knop('knop', 'Volgende vraag', () => nieuweVraag(ctx)));
     }
 
@@ -178,9 +178,9 @@
   Koppel.spel({
     id: 'zjl',
     titel: 'Zou je liever',
-    sub: 'Kiezen we hetzelfde?',
+    sub: 'Wat kiest de ander?',
     icoon: '🤔',
-    intro: 'Twee keuzes, en daarna zien we of we hetzelfde kozen.',
+    intro: 'Twee keuzes, en daarna zien we wat de ander koos.',
     nieuwPotje: () => ({ fase: 'niveau', niveau: 0, vraag: null, keuze: {}, door: false, k: 0 }),
     teken,
     stop() { laatsteK = null; },

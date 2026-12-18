@@ -6,7 +6,8 @@
   met een tijd krijgen een timer. Niveau vooraf kiezen, of Mix.
   Kaarten komen pas terug als alle kaarten van dat niveau geweest zijn
   (per telefoon bijgehouden). Via de database gaan alleen nummers.
-  Kaartvorm: zie content.js bij koppel.dow ('W:', 'D:', '30|').
+  Kaartvorm: zie content.js bij koppel.dow ('W:', 'D:', '30|'). In de tekst
+  wordt {A} de naam van wie aan de beurt is, en {B} de naam van de ander.
 */
 (function () {
   'use strict';
@@ -21,6 +22,9 @@
     const m = /^(?:([WD]):)?(?:(\d+)\|)?([\s\S]*)$/.exec(kaart || '');
     return { wie: m[1] || null, tijd: m[2] ? Number(m[2]) : 0, tekst: m[3] };
   }
+  const metNamen = (ctx, tekst, wie) => tekst
+    .replace(/\{A\}/g, ctx.NAMEN[wie])
+    .replace(/\{B\}/g, ctx.NAMEN[wie === 'wout' ? 'davinia' : 'wout']);
   function lijstVan(ctx, niveau, soort) {
     const d = ctx.inhoud(niveau);
     return d ? d[soort === 'w' ? 'waarheid' : 'doen'] || null : null;
@@ -39,8 +43,8 @@
     const weg = gehad(sleutel);
     let over = lijst.map((_, i) => i).filter((i) => !weg.has(i) && past(i));
     if (!over.length) {
-      // Alles voor deze persoon geweest: stapel opnieuw
-      bewaar(sleutel, []);
+      // Alles voor deze persoon geweest: die kaarten opnieuw (die van de ander blijven liggen)
+      bewaar(sleutel, [...weg].filter((i) => lijst[i] !== undefined && !past(i)));
       over = lijst.map((_, i) => i).filter(past);
     }
     return over[Math.floor(Math.random() * over.length)];
@@ -133,7 +137,7 @@
       const kop = el('div', 'dw-kop');
       kop.append(el('span', 'dw-soort', SOORT[s.kaart.s]));
       if (Kluis.open()) kop.append(el('span', `kp-label kp-n${s.kaart.n}`, ctx.NIVEAUS[s.kaart.n]));
-      k.append(kop, el('p', 'dw-tekst', kaart ? kaart.tekst : 'Even wachten…'));
+      k.append(kop, el('p', 'dw-tekst', kaart ? metNamen(ctx, kaart.tekst, s.beurt) : 'Even wachten…'));
       // Timer
       if (kaart && kaart.tijd) {
         const tijd = el('div', 'dw-timer');
