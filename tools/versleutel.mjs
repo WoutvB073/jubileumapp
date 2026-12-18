@@ -1,7 +1,8 @@
 /*
   versleutel.mjs — zet de 18+-teksten van de Koppelspellen versleuteld in de app
   ------------------------------------------------------------
-  Bron:  prive/koppel-18.json   (leesbaar, staat NIET in git: zie .gitignore)
+  Bron:  prive/*.json   (leesbaar, staat NIET in git: zie .gitignore). Eén bestand
+         per spel: prive/dow.json wordt inhoud.dow, prive/plekken.json inhoud.plekken, enz.
   Doel:  js/koppel/geheim.js     (onleesbaar, gaat wel naar GitHub)
 
   Gebruik (in de projectmap, met Node 18 of nieuwer). De pincode komt uit een
@@ -17,7 +18,7 @@
 import fs from 'node:fs';
 import { webcrypto as crypto } from 'node:crypto';
 
-const BRON = 'prive/koppel-18.json';
+const BRON = 'prive';
 const DOEL = 'js/koppel/geheim.js';
 const ITER = 600000;
 
@@ -26,7 +27,10 @@ if (!pin) {
   console.error('Geen pincode: zet hem in de omgevingsvariabele KOPPEL_PIN (zie bovenin dit bestand).');
   process.exit(1);
 }
-const inhoud = JSON.parse(fs.readFileSync(BRON, 'utf8'));
+const inhoud = {};
+for (const f of fs.readdirSync(BRON).filter((x) => x.endsWith('.json')).sort()) {
+  inhoud[f.replace(/\.json$/, '')] = JSON.parse(fs.readFileSync(`${BRON}/${f}`, 'utf8'));
+}
 
 let zout;
 try {

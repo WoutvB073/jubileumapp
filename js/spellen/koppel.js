@@ -216,6 +216,7 @@
     });
     function teken() {
       if (!bezig) return;
+      self.__koppelLokaal = stand;   // voor tests
       leeg();
       try { tekenSpel(d, ctx(), true); } catch (e) { console.error(e); api.toast('Dit spelletje doet even raar 🥲'); }
     }

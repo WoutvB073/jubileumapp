@@ -4008,3 +4008,66 @@ html[data-thema="donker"] .kp-pin-melding { color: #ff7d9b; }
 .kp-label { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: #fff; }
 .kp-balk .uno-naam { font-weight: 800; }
 .kp-stop { justify-self: center; }
+
+/* Koppelspellen: Doen of waarheid */
+.kp-scherm { display: grid; gap: 12px; }
+.dw-beurt { padding: 7px 12px; font-size: 15px; }
+.dw-beurt.mijn { background: linear-gradient(120deg, var(--roze-diep), #b96bc4); color: #fff; }
+.dw-start { display: grid; gap: 12px; }
+.dw-start .quiz-slot { margin: 0; }
+.dw-keuzes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dw-keuze {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  min-height: 170px;
+  border-radius: var(--rond);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 900;
+  box-shadow: var(--schaduw);
+  transition: transform 0.15s ease;
+}
+.dw-keuze:active { transform: scale(0.96); }
+.dw-keuze-icoon { font-size: 40px; }
+.dw-keuze.dw-w, .dw-kaart.dw-w { background: linear-gradient(150deg, #a98be6, #7a5bc4); }
+.dw-keuze.dw-d, .dw-kaart.dw-d { background: linear-gradient(150deg, #f58aa9, #d6467a); }
+.dw-wacht { margin: 24px 0; text-align: center; font-weight: 800; color: var(--tekst-zacht); }
+.dw-kaart {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  min-height: 230px;
+  padding: 20px 20px 22px;
+  border-radius: var(--rond);
+  color: #fff;
+  box-shadow: var(--schaduw);
+  overflow: hidden;
+}
+/* zachte hartjes op de achtergrond van de kaart */
+.dw-kaart::after {
+  content: "♥";
+  position: absolute;
+  right: -14px;
+  bottom: -46px;
+  font-size: 170px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.13);
+  pointer-events: none;
+}
+.dw-kaart.nieuw { animation: dw-draai 0.45s ease; }
+@keyframes dw-draai { from { transform: perspective(700px) rotateY(80deg); opacity: 0.2; } to { transform: none; opacity: 1; } }
+.dw-kop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dw-soort { font-size: 14px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.9; }
+.dw-kaart .kp-label { background: rgba(255, 255, 255, 0.22); }
+.dw-tekst { position: relative; z-index: 1; margin: 0; align-self: center; font-size: 21px; font-weight: 800; line-height: 1.35; }
+.dw-timer { position: relative; z-index: 1; display: grid; gap: 6px; justify-items: center; }
+.dw-timer-knop { padding: 9px 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); color: #6a2a49; font-weight: 800; }
+.dw-timer-getal { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.dw-timer-balk { width: 100%; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+.dw-timer-balk i { display: block; height: 100%; background: #fff; border-radius: inherit; transition: width 0.2s linear; }
+.dw-timer.klaar .dw-timer-getal { animation: dw-tik 0.5s ease 3; }
+@keyframes dw-tik { 50% { transform: scale(1.2); } }
+.dw-knoppen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dw-knoppen .knop { margin: 0; }
+.dw-onder { display: grid; justify-items: center; gap: 2px; }
