@@ -1370,7 +1370,7 @@ self.CONTENT = {
       'altijd de afwas doen | altijd de was doen',
       'een dag niks zeggen | een dag niks zien',
       'een week waterpark | een week museum',
-      'terug naar het busje op Malta | terug naar dat waterpark',
+      'nog een keer die bus op Malta, ongeluk inbegrepen | nog een keer dat waterpark-drama',
       'samen 100 worden | samen alles meemaken tot je 60e, en dan stoppen',
       'elke avond samen koken | elke avond uit eten',
       'een liedje over jou | een gedicht over jou',

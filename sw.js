@@ -4,7 +4,7 @@
   BELANGRIJK: verhoog VERSIE bij elke wijziging die online gaat.
   Nieuw spelbestand? Zet het pad ook in KERN hieronder.
 */
-const VERSIE = 'v52';
+const VERSIE = 'v53';
 const CACHE = 'jubileum-' + VERSIE;
 
 // De bestanden die de app nodig heeft om te starten.
@@ -46,6 +46,7 @@ const KERN = [
   'js/koppel/doenofwaarheid.js',
   'js/koppel/rad.js',
   'js/koppel/zoujeliever.js',
+  'js/koppel/plekken.js',
 ];
 
 // content.js inlezen (moet bovenaan, niet later). Een wijziging in content.js
