@@ -18,7 +18,7 @@
   });
   kctx = de ctx van OnlineSpel (online) of een eigen versie (één telefoon),
   aangevuld met: lokaal, NIVEAUS, inhoud(niveau), beideOpen, niveauKiezer(),
-  stopKnop(), naamBalk().
+  stopKnop(), naamBalk(), houdWeg(element, kaart, daarna).
 */
 (function () {
   'use strict';
@@ -120,12 +120,83 @@
     return g && g[id] ? g[id][niveau] || null : null;
   }
 
+  // Een kaart weghalen tijdens het spelen: 1 seconde ingedrukt houden (alleen na
+  // de code, en nergens zichtbaar). kaart() = de kaart die er ligt, opWeg() = wat
+  // er daarna moet gebeuren.
+  let houdKlok = null;
+  const houdLos = () => { clearTimeout(houdKlok); houdKlok = null; };
+  ['pointerup', 'pointercancel'].forEach((n) => window.addEventListener(n, houdLos, true));
+  function houdWeg(doel, kaart, opWeg) {
+    if (!Kluis.open()) return;
+    let begin = null;
+    let gehouden = false;
+    doel.classList.add('kp-houd');
+    doel.__houd = { kaart, opWeg };
+    doel.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      houdLos();
+      gehouden = false;
+      begin = { x: e.clientX, y: e.clientY };
+      houdKlok = setTimeout(() => {
+        houdKlok = null;
+        const k = kaart();
+        if (!k || !Kluis.open()) return;
+        // Is het scherm intussen opnieuw getekend? Dan moet dezelfde kaart er nog liggen
+        const nu = doel.isConnected ? doel : [...document.querySelectorAll('.kp-houd')].find((x) => {
+          const y = x.__houd && x.__houd.kaart();
+          return y && y.g === k.g && y.id === k.id;
+        });
+        if (!nu) return;
+        gehouden = true;
+        vraagWeg(k, nu.__houd.opWeg);
+      }, 1000);
+    });
+    doel.addEventListener('pointermove', (e) => { if (houdKlok && begin && Math.hypot(e.clientX - begin.x, e.clientY - begin.y) > 12) houdLos(); });
+    doel.addEventListener('contextmenu', (e) => e.preventDefault());
+    // Na het indrukken telt loslaten niet als tik (bijvoorbeeld op een keuze)
+    doel.addEventListener('click', (e) => { if (gehouden) { gehouden = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  }
+  function vraagWeg(kaart, opWeg) {
+    if (document.querySelector('.kp-pin')) return;
+    const scherm = el('div', 'kp-pin kp-weg');
+    const blok = el('div', 'kp-pin-kaart');
+    const sluit = () => scherm.remove();
+    const weg = knop('knop', 'Verwijder deze kaart', async () => {
+      if (!weg.classList.contains('zeker')) { weg.classList.add('zeker'); weg.textContent = 'Zeker?'; return; }
+      weg.disabled = true;
+      try {
+        await Kaarten.haalWeg(kaart);
+        // Even wachten tot hij ook uit de stapel is
+        for (let i = 0; i < 40 && (Kaarten.lijst(kaart.g) || []).some((x) => x.id === kaart.id); i++) await new Promise((r) => setTimeout(r, 50));
+      } catch (e) {
+        console.warn(e);
+        if (api) api.toast('Dat lukte even niet. Heb je internet? 🥲');
+        sluit();
+        return;
+      }
+      sluit();
+      if (!api) return;
+      api.toast('Verwijderd 👍');
+      if (actief && opWeg) opWeg();
+    });
+    blok.append(weg, knop('knop zacht', 'Annuleren', sluit));
+    scherm.append(blok);
+    // Het loslaten van het indrukken is nog geen tik op dit blok: eerst opnieuw drukken
+    let gedrukt = false;
+    scherm.addEventListener('pointerdown', () => { gedrukt = true; });
+    scherm.addEventListener('click', (e) => {
+      if (!gedrukt && e.detail > 0) { e.preventDefault(); e.stopPropagation(); }
+      else if (e.target === scherm) sluit();
+    }, true);
+    document.body.append(scherm);
+  }
+
   function vulAan(d, ctx, lokaal) {
     const s = ctx.stand || {};
     const open = s.open || {};
     const beideOpen = lokaal ? Kluis.open() : Kluis.open() && open.wout === true && open.davinia === true;
     return Object.assign(ctx, {
-      lokaal, NIVEAUS, beideOpen, el, knop, ander,
+      lokaal, NIVEAUS, beideOpen, el, knop, ander, houdWeg,
       inhoud: (niveau) => inhoud(d.id, niveau),
       geheim: () => (Kluis.inhoud() || {})[d.id] || null,
       // Kaarten van een groep (zie kaarten.js). Onze eigen kaarten doen alleen mee
@@ -315,6 +386,7 @@
 
   function opKluis() {
     if (!api) return;
+    document.querySelectorAll('.kp-weg').forEach((p) => p.remove());
     if (hubOpen) return toonHub();
     if (!actief) return;
     // Op slot terwijl er een verborgen spel open is: terug naar het keuzescherm
@@ -358,7 +430,7 @@
       api = spelApi;
       wortel = doel;
       luisterNaarTitel();
-      weg.push(Kluis.bijWijziging(opKluis), Kaarten.bijWijziging(opKaarten), () => clearTimeout(kaartKlok));
+      weg.push(houdLos, Kluis.bijWijziging(opKluis), Kaarten.bijWijziging(opKaarten), () => clearTimeout(kaartKlok));
       toonHub();
     },
     stop() {

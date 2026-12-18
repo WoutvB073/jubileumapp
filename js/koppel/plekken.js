@@ -113,7 +113,7 @@
       const gezien = new Set();
       return Object.values(regels).filter((r) => r.eigen && !gezien.has(r.t) && gezien.add(r.t)).map((r) => ({ t: r.t, eigen: true }));
     }
-    const inDeGroep = (i) => (ctx.kaarten(`plekken-${i}`) || []).map((k) => ({ t: k.r, oud: k.oud }));
+    const inDeGroep = (i) => (ctx.kaarten(`plekken-${i}`) || []).map((k) => ({ t: k.r, oud: k.oud, kaart: k }));
     function alleTeksten() {
       return groepen().flatMap((_, i) => inDeGroep(i)).concat(eigenTeksten());
     }
@@ -126,6 +126,7 @@
       b.append(el('span', 'pk-vink', s.af ? '✓' : ''), el('span', 'pk-tekst', item.t));
       if (s.af) b.append(el('span', 'pk-datum', datum(s.af)));
       r.append(b);
+      if (item.kaart) ctx.houdWeg(b, () => item.kaart);
       if (item.eigen) {
         const x = knop('pk-weg' + (weg === item.t ? ' zeker' : ''), weg === item.t ? 'Weg?' : '×', () => {
           if (weg !== item.t) { weg = item.t; teken(); return; }

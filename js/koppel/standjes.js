@@ -277,6 +277,7 @@
     scherm.append(kaart);
 
     if (kras.klaar) {
+      ctx.houdWeg(kaart, () => gevonden, () => nieuweKaart(ctx, s.kaart.k));
       const knoppen = el('div', 'sk-knoppen');
       const gedaanKnop = knop('knop', alGedaan ? 'Nog een keer gedaan ✅' : 'Gedaan ✅', async () => {
         gedaanKnop.disabled = true;

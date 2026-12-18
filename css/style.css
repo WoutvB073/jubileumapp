@@ -4330,7 +4330,39 @@ html[data-thema="donker"] .zj-optie { background: rgba(38, 30, 39, 0.94); color:
 .kb-voorbeeld { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--tekst-zacht); }
 .kb-voorbeeld:empty { display: none; }
 .kb-form .knop { margin: 0; }
-.kb-form .uno-wissel { justify-self: center; }
+.kb-form .uno-wissel, .kb-midden { justify-self: center; }
+.kb-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kb-menu .knop { margin: 0; width: 100%; padding-left: 8px; padding-right: 8px; }
+.kb-menu .knop:first-child { grid-column: 1 / -1; }
+.kb-menu .knop.zacht { font-size: 16px; }
+.kb-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kb-filters .kb-keuze { padding: 11px 30px 11px 14px; font-size: 16px; background-position: right 12px center; text-overflow: ellipsis; }
+.kb-filters .kb-keuze:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.kb-schakel { min-height: 44px; border-radius: 999px; border: 2px solid rgba(214, 38, 94, 0.25); background: var(--vlak); color: var(--tekst); font-weight: 800; font-size: 15px; }
+.kb-schakel.aan { border-color: transparent; background: linear-gradient(120deg, #7a2b52, #d6265e); color: #fff; }
+.kb-scherm [hidden] { display: none; }
+.kb-swipeknop { margin: 0; width: 100%; }
+.kb-plak { resize: vertical; }
+/* swipen */
+.kb-swipe { display: grid; gap: 12px; overflow: hidden; padding: 4px 0 10px; }
+.kb-veeg { position: relative; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.kb-swipekaart { display: grid; align-content: center; gap: 12px; min-height: 250px; padding: 46px 20px 24px; border-radius: 26px; text-align: center; background: var(--vlak); box-shadow: var(--schaduw-klein); cursor: grab; }
+.kb-groot { margin: 0; font-size: 20px; font-weight: 900; line-height: 1.35; color: var(--tekst); overflow-wrap: anywhere; }
+.kb-stempel { position: absolute; top: 14px; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 900; color: #fff; opacity: 0; }
+.kb-stempel.links { right: 16px; background: #d6265e; }
+.kb-stempel.rechts { left: 16px; background: #2f8f63; }
+.kb-veeg.naar-links .kb-stempel.links, .kb-veeg.naar-rechts .kb-stempel.rechts { opacity: 1; }
+.kb-klaar { justify-items: stretch; text-align: center; }
+.kb-knop:disabled, .kb-form .knop:disabled { opacity: 0.45; }
+/* kaartenmaker */
+.kb-rij { width: 100%; text-align: left; }
+.kb-regel { grid-template-columns: 1fr auto; align-items: center; }
+.kb-binnen { display: grid; gap: 4px; min-width: 0; }
+.kb-voorbeelden { overflow: hidden; padding: 4px 0; }
+/* kaart ingedrukt houden */
+.kp-houd, .kp-houd * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.kp-weg .knop { margin: 0; }
+.kp-weg .knop.zeker { background: #d6265e; }
 
 /* Koppelspellen: Standjes-kraskaart */
 .sk-teller { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 999px; background: rgba(var(--vlak-rgb), 0.92); box-shadow: var(--schaduw-klein); color: var(--tekst); font-weight: 900; }

@@ -50,7 +50,7 @@
         ".read": "auth != null",
         "$id": {
           ".write": "auth != null",
-          ".validate": "($lijst === 'plekken' || $lijst === 'standjes' || $lijst === 'kaarten') && $id.matches(/^[A-Za-z0-9_-]{6,30}$/) && newData.isString() && newData.val().length <= 4000"
+          ".validate": "($lijst === 'plekken' || $lijst === 'standjes' || $lijst === 'kaarten' || $lijst === 'lijstjes' || $lijst === 'sjablonen') && $id.matches(/^[A-Za-z0-9_-]{6,30}$/) && newData.isString() && newData.val().length <= 4000"
         }
       }
     },

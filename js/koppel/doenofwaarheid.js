@@ -161,6 +161,7 @@
         }
         k.append(tijd);
       }
+      if (gevonden) ctx.houdWeg(k, () => gevonden, () => kies(ctx, s.kaart.s));
       scherm.append(k);
       const knoppen = el('div', 'dw-knoppen');
       knoppen.append(knop('knop', 'Gedaan', () => gedaan(ctx)), knop('knop zacht', 'Volgende', () => kies(ctx, s.kaart.s)));

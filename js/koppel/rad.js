@@ -136,6 +136,9 @@
   function uitkomst(ctx, worp) {
     const { el, NAMEN } = ctx;
     const kaart = el('div', `rd-uitkomst rd-u${worp.n}`);
+    // Weggehaald: het rad is klaar voor een nieuwe worp
+    ctx.houdWeg(kaart, () => Kaarten.zoek(worp.n === 0 ? `rad-0-${worp.vak}` : `rad-${worp.n}`, worp.item),
+      () => ctx.zet((s) => { if (!s.worp || s.worp.k !== worp.k) return undefined; s.worp = null; return s; }));
     if (worp.n === 0) {
       const soft = ctx.inhoud(0);
       const soort = soft.soorten[worp.vak];

@@ -124,6 +124,7 @@
     kop.append(el('span', 'dw-soort', 'Zou je liever…'));
     if (Kluis.open()) kop.append(el('span', `kp-label kp-n${s.vraag.n}`, ctx.NIVEAUS[s.vraag.n]));
     kaart.append(kop);
+    if (gevonden) ctx.houdWeg(kaart, () => gevonden, () => nieuweVraag(ctx));
 
     if (doorgeven) {
       const tweede = ander(s.beurt);
