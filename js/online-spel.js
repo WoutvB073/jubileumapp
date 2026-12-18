@@ -8,13 +8,17 @@
 
   Een spel gebruikt het zo:
     OnlineSpel.maak({
-      id: 'ranking', naam: 'Rankingspel', modus: 'samen' | 'tegen',
+      id: 'ranking', naam: 'Rankingspel', modus: 'samen' | 'tegen' | 'vrij' (geen stand, geen record),
       intro: 'tekst op het startscherm',
       opties: [{ waarde, tekst }]  (optioneel: keuze vóór een nieuw spel, bijv. tijd)
       optieVraag, optieUitleg      (tekst bij die keuze)
       nieuwPotje(begint, opties, vorige, ctx) -> stand (status 'spel')
       teken(ctx)                    tekent het spel in ctx.wortel
       stop()                        (optioneel) timers opruimen
+      zelf: true                    (optioneel) niet als los spel in het menu, maar
+                                    teruggeven als { start(doel, api), stop() } (Koppelspellen)
+      terug()                       (optioneel) knop Terug op het startscherm
+      wachtUitleg                   (optioneel) hoe de ander bij dit spel komt
     });
   ctx bevat o.a.: stand, ik, tegen, online, wortel, code, kamerRef, zet(fn),
   bovenbalk(), uitslag({...}), record, tellers, NAMEN, api.
@@ -127,6 +131,7 @@
       if (!NAMEN[ik]) return toonWieBenJij();
       const k = el('div', 'quiz-uitslag-kaart uno-start');
       k.append(el('h3', 'sier', def.naam), el('p', 'quiz-slot', def.intro.replace('{ik}', NAMEN[ik])));
+      if (def.terug) k.append(knop('uno-wissel os-terug', 'Terug', def.terug));
       const vorig = Online.onthouden(SPEL);
       if (vorig && vorig.naam === ik) k.append(knop('knop', `Verder met ${vorig.code}`, () => meedoen(vorig.code)));
       k.append(
@@ -237,13 +242,15 @@
       db.ref('.info/serverTimeOffset').once('value').then((s) => { tijdOffset = s.val() || 0; });
       kamerRef = db.ref(`kamers/${code}`);
       stopAanwezig = await Online.aanwezig(code, ik);
-      // Stand (tegen elkaar) of record (samen)
-      extraRef = def.modus === 'tegen' ? db.ref(`tellers/${SPEL}`) : db.ref(`records/${SPEL}`);
-      extraLuisteraar = extraRef.on('value', (snap) => {
-        if (def.modus === 'tegen') tellers = snap.val() || {};
-        else record = snap.val();
-        if (kamer && kamer.stand && kamer.stand.status === 'klaar') teken();
-      }, () => {});
+      // Stand (tegen elkaar) of record (samen); 'vrij' heeft geen van beide
+      if (def.modus !== 'vrij') {
+        extraRef = def.modus === 'tegen' ? db.ref(`tellers/${SPEL}`) : db.ref(`records/${SPEL}`);
+        extraLuisteraar = extraRef.on('value', (snap) => {
+          if (def.modus === 'tegen') tellers = snap.val() || {};
+          else record = snap.val();
+          if (kamer && kamer.stand && kamer.stand.status === 'klaar') teken();
+        }, () => {});
+      }
       const soort = (await kamerRef.child('spel').once('value')).val();
       if (soort && soort !== SPEL) { toonFout('Deze code is van een ander spel.'); return; }
       // Apart luisteren naar stand, online en spelers (niet naar de hele kamer:
@@ -278,7 +285,7 @@
       const opt = def.opties && def.opties.find((o) => o.waarde === kamer.stand.opties);
       k.append(
         el('h3', 'sier', 'Wachten op ' + NAMEN[ander(ik)]),
-        el('p', 'quiz-slot', `Stuur deze code naar ${NAMEN[ander(ik)]}. Die kiest ${def.naam}, dan "Meedoen", en vult hem in.`),
+        el('p', 'quiz-slot', `Stuur deze code naar ${NAMEN[ander(ik)]}. Die kiest ${def.wachtUitleg || def.naam}, dan "Meedoen", en vult hem in.`),
         el('p', 'uno-code', code),
       );
       if (opt) k.append(el('p', 'rk-timerinfo', opt.tekst));
@@ -376,7 +383,7 @@
       if (nogEens) { nogEens = false; setTimeout(teken, 0); }
     }
 
-    Spellen.registreer({
+    const speler = {
       id: SPEL,
       start(doel, spelApi) {
         api = spelApi;
@@ -389,7 +396,10 @@
         bezig = false;
         opruimen();
       },
-    });
+    };
+    if (def.zelf) return speler;
+    Spellen.registreer(speler);
+    return null;
   }
 
   // Een stapel zonder herhaling: pas als alles geweest is, begint hij opnieuw.

@@ -3898,3 +3898,113 @@ html[data-thema="donker"] .yz-kijk, html[data-thema="donker"] .yz-tip { backgrou
   .yz-kaart th, .yz-kaart td { padding: 3px 8px; }
   .yz-kaart { font-size: 13.5px; }
 }
+
+/* ============================================================
+   Koppelspellen: keuzescherm, code, niveaus
+   ============================================================ */
+.kp-titel-houd { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.kp-hub { display: grid; gap: 14px; }
+.kp-intro { margin: 0; text-align: center; font-weight: 700; color: var(--tekst-zacht); }
+.kp-lijst { display: grid; gap: 12px; }
+.kp-kaart {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: var(--rond);
+  background: var(--vlak);
+  box-shadow: var(--schaduw);
+  text-align: left;
+  color: var(--tekst);
+  transition: transform 0.15s ease;
+}
+.kp-kaart:active { transform: scale(0.97); }
+.kp-kaart:disabled { opacity: 0.55; }
+.kp-icoon {
+  grid-row: span 2;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+  border-radius: 18px;
+  background: var(--roze-licht);
+}
+.kp-titel { align-self: end; font-weight: 800; font-size: 17px; }
+.kp-sub { align-self: start; font-size: 13.5px; color: var(--tekst-zacht); }
+/* de verborgen spellen: donkerder, als de avond */
+.kp-kaart.kp-geheim { background: linear-gradient(135deg, #43203a, #7a2b52); color: #fff; }
+.kp-geheim .kp-icoon { background: rgba(255, 255, 255, 0.14); }
+.kp-geheim .kp-sub { color: rgba(255, 255, 255, 0.75); }
+.kp-slot { justify-self: center; }
+
+/* code invullen */
+.kp-pin {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(40, 18, 32, 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: kp-in 0.2s ease;
+}
+@keyframes kp-in { from { opacity: 0; } }
+.kp-pin-kaart {
+  width: min(340px, 100%);
+  display: grid;
+  gap: 10px;
+  padding: 24px 20px 18px;
+  border-radius: var(--rond);
+  background: var(--vlak);
+  box-shadow: var(--schaduw);
+  text-align: center;
+}
+.kp-pin-kaart h3 { margin: 0 0 4px; }
+.kp-pin-invoer {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid var(--roze);
+  border-radius: 16px;
+  background: var(--vlak);
+  color: var(--tekst);
+  font: inherit;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.35em;
+  text-align: center;
+  -webkit-text-security: disc;
+}
+.kp-pin-invoer:focus { outline: none; border-color: var(--roze-diep); }
+.kp-pin-melding { min-height: 1.3em; margin: 0; font-weight: 800; color: #d23c5a; }
+html[data-thema="donker"] .kp-pin-melding { color: #ff7d9b; }
+
+/* niveaus */
+.kp-niveaus { display: grid; gap: 10px; }
+.kp-niveau-vraag { margin: 0; font-weight: 800; }
+.kp-niveau-rij { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.kp-niveau {
+  min-width: 92px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 15.5px;
+  color: #fff;
+  box-shadow: var(--schaduw-klein);
+  transition: transform 0.15s ease;
+}
+.kp-niveau:active { transform: scale(0.95); }
+.kp-niveau:disabled { opacity: 0.35; }
+.kp-n0 { background: #f59ab5; }
+.kp-n1 { background: #f2715a; }
+.kp-n2 { background: #d6265e; }
+.kp-n3 { background: #7d1442; }
+.kp-nmix { background: linear-gradient(120deg, #f59ab5, #f2715a, #d6265e, #7d1442); }
+.kp-wacht-code { margin: 0; font-size: 13.5px; color: var(--tekst-zacht); }
+.kp-label { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: #fff; }
+.kp-balk .uno-naam { font-weight: 800; }
+.kp-stop { justify-self: center; }

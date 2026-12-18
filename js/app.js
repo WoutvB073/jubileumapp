@@ -36,6 +36,7 @@ const SPELLEN = [
   { id: 'wavelength',     titel: 'Wavelength',        sub: 'Samen punten halen',          icoon: '🎚️', kleur: 'var(--mint-licht)', groep: 'samen' },
   { id: 'tekenen',        titel: 'Tekenen en raden',  sub: 'Samen punten halen',          icoon: '🖍️', kleur: 'var(--roze-licht)', groep: 'samen' },
   { id: 'yahtzee',        titel: 'Yahtzee',           sub: 'Tegen elkaar, ieder op je eigen telefoon', icoon: '🎲', kleur: 'var(--lila-licht)', groep: 'samen' },
+  { id: 'koppel',         titel: 'Koppelspellen',     sub: 'Voor ons tweeën, op één telefoon of online', icoon: '💞', kleur: 'var(--perzik-licht)', groep: 'samen' },
 ];
 
 const INHOUD = self.CONTENT || {};

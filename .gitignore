@@ -19,3 +19,6 @@ teksten-kort.md
 
 # Overdracht: QR-kaartje om te printen (alleen voor Wout)
 overdracht/
+
+# Koppelspellen: de leesbare 18+-teksten (in de app staan ze versleuteld, zie tools/versleutel.mjs)
+prive/
