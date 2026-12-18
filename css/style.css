@@ -4071,3 +4071,87 @@ html[data-thema="donker"] .kp-pin-melding { color: #ff7d9b; }
 .dw-knoppen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .dw-knoppen .knop { margin: 0; }
 .dw-onder { display: grid; justify-items: center; gap: 2px; }
+
+/* Koppelspellen: Het Rad */
+.rd-modus { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(var(--vlak-rgb), 0.85); box-shadow: var(--schaduw-klein); }
+.rd-modus-knop { padding: 9px; border-radius: 999px; font-weight: 800; color: var(--tekst-zacht); }
+.rd-modus-knop.aan { background: linear-gradient(120deg, var(--roze-diep), #b96bc4); color: #fff; }
+.rd-toneel {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 18px 12px;
+  border-radius: var(--rond);
+  background: radial-gradient(circle at 50% 40%, #fff6f9, #fde0ea 70%);
+  box-shadow: var(--schaduw);
+  overflow: hidden;
+}
+.rd-t1 { background: radial-gradient(circle at 50% 40%, #ffe9e1, #fcc3b4 75%); }
+.rd-t2 { background: radial-gradient(circle at 50% 40%, #6a2741, #3d1426 80%); }
+.rd-t3 { background: radial-gradient(circle at 50% 40%, #4a1030, #1d0711 80%); }
+html[data-thema="donker"] .rd-t0 { background: radial-gradient(circle at 50% 40%, #3a2633, #241820 75%); }
+html[data-thema="donker"] .rd-t1 { background: radial-gradient(circle at 50% 40%, #4a2a2a, #2a1719 75%); }
+.rd-rad { position: relative; width: min(290px, 78vw, calc(100dvh - 400px)); min-width: 220px; aspect-ratio: 1; }
+.rd-schijf { width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 14px rgba(80, 20, 50, 0.35)); }
+.rd-vak { stroke: rgba(255, 255, 255, 0.85); stroke-width: 1; }
+.rd-v0-0 { fill: #f7a6bf; } .rd-v0-1 { fill: #c9b1f0; }
+.rd-v1-0 { fill: #f58a6f; } .rd-v1-1 { fill: #f7b48f; }
+.rd-v2-0 { fill: #d6265e; } .rd-v2-1 { fill: #9c1d4b; }
+.rd-v3-0 { fill: #7d1442; } .rd-v3-1 { fill: #3d0a22; }
+.rd-label { fill: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.02em; paint-order: stroke; stroke: rgba(70, 20, 45, 0.35); stroke-width: 2px; }
+.rd-rand { fill: none; stroke: #fff; stroke-width: 5; }
+.rd-lampje { fill: #fff4c8; filter: drop-shadow(0 0 2px #ffd36e); }
+.rd-wijzer {
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  width: 26px;
+  height: 30px;
+  transform: translateX(-50%);
+  background: var(--roze-diep);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+.rd-hart {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--roze-diep);
+  font-size: 22px;
+  box-shadow: 0 2px 8px rgba(80, 20, 50, 0.35);
+}
+.rd-stenen { display: flex; gap: 14px; padding: 26px 0; }
+.rd-steen { width: 64px; height: 64px; padding: 10px; }
+.rd-steen i { width: 10px; height: 10px; }
+.rd-uitleg { margin: 0; font-size: 13px; font-weight: 800; color: rgba(255, 255, 255, 0.85); }
+.rd-t0 .rd-uitleg, .rd-t1 .rd-uitleg { color: var(--tekst-zacht); }
+.rd-plek { min-height: 120px; display: grid; }
+.rd-spanning { margin: auto; font-weight: 800; color: var(--tekst-zacht); animation: rd-puls 0.8s ease infinite alternate; }
+@keyframes rd-puls { to { opacity: 0.4; } }
+.rd-uitkomst {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--rond);
+  color: #fff;
+  box-shadow: var(--schaduw);
+  animation: rd-op 0.4s ease;
+}
+@keyframes rd-op { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+.rd-u0 { background: linear-gradient(140deg, #f58aa9, #b06bd0); }
+.rd-u1 { background: linear-gradient(140deg, #f58a6f, #e0476d); }
+.rd-u2 { background: linear-gradient(140deg, #d6265e, #8a1748); }
+.rd-u3 { background: linear-gradient(140deg, #7d1442, #2e0719); }
+.rd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rd-chip { justify-self: start; padding: 4px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); font-size: 13px; font-weight: 800; }
+.rd-tekst { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.35; }
+.rd-extra { margin: 0; font-weight: 800; opacity: 0.92; }
+.rd-draai { margin: 0; }
