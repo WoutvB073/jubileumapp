@@ -24,20 +24,22 @@
   const willekeurig = (n) => Math.floor(Math.random() * n);
 
   // 'W:' / 'D:' vooraan een actie = alleen voor Wout / Davinia
-  const voorWie = (actie) => (/^([WD]):/.exec(actie) || [])[1] || null;
-  const zonderWie = (actie) => actie.replace(/^[WD]:/, '');
+  const { lees, metNamen } = Kaarten;
+  const tijdTekst = (s) => (s < 60 ? `${s} seconden` : s === 60 ? '1 minuut' : `${s / 60} minuten`);
 
   function trek(lijst, sleutel, past = () => true) {
+    const mijn = lijst.filter((x) => past(x.r)).map((x) => x.id);
+    if (!mijn.length) return -1;
     let weg;
     try { weg = new Set(JSON.parse(localStorage.getItem(STAPEL + sleutel)) || []); } catch (e) { weg = new Set(); }
-    let over = lijst.map((_, i) => i).filter((i) => !weg.has(i) && past(lijst[i]));
+    let over = mijn.filter((id) => !weg.has(id));
     if (!over.length) {
-      weg = new Set([...weg].filter((i) => lijst[i] !== undefined && !past(lijst[i])));
-      over = lijst.map((_, i) => i).filter((i) => past(lijst[i]));
+      weg = new Set([...weg].filter((id) => !mijn.includes(id)));
+      over = mijn;
     }
     const i = over[willekeurig(over.length)];
     weg.add(i);
-    try { localStorage.setItem(STAPEL + sleutel, JSON.stringify(weg.size >= lijst.length ? [] : [...weg])); } catch (e) { /* niets */ }
+    try { localStorage.setItem(STAPEL + sleutel, JSON.stringify(lijst.every((x) => weg.has(x.id)) ? [] : [...weg])); } catch (e) { /* niets */ }
     return i;
   }
   function hussel(l) {
@@ -57,8 +59,9 @@
     if (n === 0) {
       worp.vakken = soft.soorten.map((_, i) => i).slice(0, 8);
       worp.vak = willekeurig(worp.vakken.length);
-      worp.item = trek(soft.soorten[worp.vak].ideeen, `0-${worp.vak}`);
-      worp.extra = Math.random() < 0.55 ? willekeurig(soft.extra.length) : -1;
+      worp.item = trek(ctx.kaarten(`rad-0-${worp.vak}`), `0-${worp.vak}`);
+      const extra = ctx.kaarten('rad-0-x');
+      worp.extra = extra.length && Math.random() < 0.55 ? extra[willekeurig(extra.length)].id : -1;
     } else {
       const plekken = geheim.plekken.map((p, i) => [p, i]).filter(([p]) => p.n <= n).map(([, i]) => i);
       worp.vakken = hussel(plekken).slice(0, 8);
@@ -66,8 +69,9 @@
       worp.tijd = Math.random() < 0.6 ? willekeurig(geheim.tijden.length) : -1;
       worp.wie = stenen[0] <= 3 ? 'wout' : 'davinia';
       const letter = worp.wie === 'wout' ? 'W' : 'D';
-      worp.item = trek(geheim[n].acties, String(n), (a) => !voorWie(a) || voorWie(a) === letter);
+      worp.item = trek(ctx.kaarten(`rad-${n}`), String(n), (r) => !lees(r).wie || lees(r).wie === letter);
     }
+    if (worp.item === -1) return null;   // alles weggehaald
     return ctx.zet((s) => {
       if (s.fase !== 'rad') return undefined;
       const k = (s.k || 0) + 1;
@@ -135,18 +139,24 @@
     if (worp.n === 0) {
       const soft = ctx.inhoud(0);
       const soort = soft.soorten[worp.vak];
-      kaart.append(el('span', 'rd-chip', soort.naam), el('p', 'rd-tekst', soort.ideeen[worp.item]));
-      if (worp.extra >= 0) kaart.append(el('p', 'rd-extra', '+ ' + soft.extra[worp.extra]));
+      const idee = Kaarten.zoek(`rad-0-${worp.vak}`, worp.item);
+      const extra = worp.extra === -1 ? null : Kaarten.zoek('rad-0-x', worp.extra);
+      kaart.append(el('span', 'rd-chip', soort.naam), el('p', 'rd-tekst', idee ? idee.r : Kaarten.mist()));
+      if (extra) kaart.append(el('p', 'rd-extra', '+ ' + extra.r));
       return kaart;
     }
     const g = ctx.geheim();
     if (!g || !g[worp.n]) { kaart.append(el('p', 'rd-tekst', 'Even wachten…')); return kaart; }
-    const vul = (t) => t.replace(/\{A\}/g, NAMEN[worp.wie]).replace(/\{B\}/g, NAMEN[ander(worp.wie)]);
+    const gevonden = Kaarten.zoek(`rad-${worp.n}`, worp.item);
+    if (!gevonden) { kaart.append(el('p', 'rd-tekst', Kaarten.mist())); return kaart; }
+    const actie = lees(gevonden.r);
+    const vul = (t) => metNamen(t, worp.wie);
     const plek = g.plekken[worp.vakken[worp.vak]];
     const kop = el('div', 'rd-chips');
     kop.append(el('span', 'rd-chip', `${NAMEN[worp.wie]} → ${NAMEN[ander(worp.wie)]}`), el('span', 'rd-chip', `📍 ${plek.k}`));
-    kaart.append(kop, el('p', 'rd-tekst', `${vul(zonderWie(g[worp.n].acties[worp.item]))}, ${plek.l}.`));
-    if (worp.tijd >= 0) kaart.append(el('p', 'rd-extra', `⏱ ${vul(g.tijden[worp.tijd])}`));
+    kaart.append(kop, el('p', 'rd-tekst', `${vul(actie.tekst).replace(/[.,\s]+$/, '')}, ${plek.l}.`));
+    if (actie.tijd) kaart.append(el('p', 'rd-extra', `⏱ ${tijdTekst(actie.tijd)}`));
+    else if (worp.tijd >= 0) kaart.append(el('p', 'rd-extra', `⏱ ${vul(g.tijden[worp.tijd])}`));
     return kaart;
   }
 
@@ -249,6 +259,7 @@
     intro: 'Draai aan het rad of gooi met de stenen, en doe wat eruit komt.',
     nieuwPotje: () => ({ fase: 'niveau', niveau: 0, modus: 'rad', worp: null, k: 0 }),
     teken,
+    druk: () => Date.now() < onthulTot,
     stop() { clearTimeout(klok); laatsteK = null; getoondeHoek = 0; onthulTot = 0; },
   });
 })();

@@ -3,10 +3,12 @@
   ------------------------------------------------------------
   Een checklist met plekken, gedeeld en live via de database. Geen keuze
   één telefoon/online: we zien allebei dezelfde lijst.
-  De vaste plekken staan versleuteld in geheim.js (prive/plekken.json).
-  In de database (koppel/plekken/{id}) staat per afgevinkte of eigen plek
-  één versleutelde tekst: { t: plek, eigen: 1 (alleen eigen plekken), af: datum of 0 }.
-  Vaste plek uitvinken = die regel weg. Eigen plek weghalen = die regel weg.
+  De vaste plekken staan versleuteld in geheim.js (prive/plekken.json). Wat
+  we toevoegen of aanpassen staat tussen de andere plekken (zie kaarten.js).
+  In de database (koppel/plekken/{id}) staat per afgevinkte plek één
+  versleutelde tekst: { t: plek, af: datum }. Uitvinken = die regel weg.
+  Van vóór "Kaarten beheren" kunnen er nog regels met eigen: 1 zijn: die
+  staan onder Eigen plekken.
 */
 (function () {
   'use strict';
@@ -41,15 +43,17 @@
     }
     const fout = () => ctx.api.toast('Dat lukte even niet. Heb je internet? 🥲');
 
-    // Per tekst: is hij af, en welke regels horen erbij
-    function staat(t) {
-      const ids = Object.keys(regels).filter((id) => regels[id].t === t);
+    // Per plek: is hij af, en welke regels horen erbij (ook onder een vorige naam)
+    function staat(item) {
+      const namen = [item.t, ...(item.oud || [])];
+      const ids = Object.keys(regels).filter((id) => namen.includes(regels[id].t));
       const af = ids.map((id) => regels[id].af).filter(Boolean);
       return { ids, af: af.length ? Math.min(...af) : 0 };
     }
-    function vink(t, eigen) {
-      const s = staat(t);
-      if (eigen) {
+    function vink(item) {
+      const { t } = item;
+      const s = staat(item);
+      if (item.eigen) {
         const id = s.ids[0];
         return schrijf({ t, eigen: 1, af: s.af ? 0 : Date.now() }, id).catch(fout);
       }
@@ -71,7 +75,7 @@
       return b;
     });
     const kiesKnop = knop('knop zacht pk-kies', '🎲 Kies er een voor ons', () => {
-      const open = alleTeksten().filter((x) => !staat(x.t).af);
+      const open = alleTeksten().filter((x) => !staat(x).af);
       if (!open.length) { ctx.api.toast('Alles al gedaan?! Voeg er maar een toe 😂'); return; }
       gekozen = open[Math.floor(Math.random() * open.length)].t;
       teken();
@@ -80,22 +84,25 @@
 
     // Eigen plek toevoegen
     const form = el('form', 'pk-nieuw');
+    const inGroep = el('select', 'kb-keuze');
+    inGroep.setAttribute('aria-label', 'Bij welke groep');
+    groepen().forEach((g, i) => { const o = el('option', '', g.naam); o.value = String(i); inGroep.append(o); });
     const invoer = el('input', 'pk-invoer');
     invoer.type = 'text';
     invoer.maxLength = 80;
-    invoer.placeholder = 'Eigen plek toevoegen';
+    invoer.placeholder = 'Plek toevoegen';
     invoer.autocomplete = 'off';
-    invoer.setAttribute('aria-label', 'Eigen plek');
+    invoer.setAttribute('aria-label', 'Plek');
     const voegToe = knop('knop pk-voeg', 'Toevoegen', () => {});
     voegToe.type = 'submit';
-    form.append(invoer, voegToe);
+    form.append(inGroep, invoer, voegToe);
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const t = invoer.value.trim().replace(/\s+/g, ' ');
       if (!t) return;
       if (alleTeksten().some((x) => x.t.toLowerCase() === t.toLowerCase())) { ctx.api.toast('Die staat er al op 😁'); return; }
       voegToe.disabled = true;
-      try { await schrijf({ t, eigen: 1, af: 0 }); invoer.value = ''; ctx.api.toast('Toegevoegd 👍'); } catch (err) { fout(); }
+      try { await Kaarten.voeg(`plekken-${inGroep.value}`, t); invoer.value = ''; ctx.api.toast('Toegevoegd 👍'); } catch (err) { fout(); }
       voegToe.disabled = false;
     });
 
@@ -106,15 +113,15 @@
       const gezien = new Set();
       return Object.values(regels).filter((r) => r.eigen && !gezien.has(r.t) && gezien.add(r.t)).map((r) => ({ t: r.t, eigen: true }));
     }
+    const inDeGroep = (i) => (ctx.kaarten(`plekken-${i}`) || []).map((k) => ({ t: k.r, oud: k.oud }));
     function alleTeksten() {
-      const vast = groepen().flatMap((g) => g.plekken.map((t) => ({ t })));
-      return vast.concat(eigenTeksten());
+      return groepen().flatMap((_, i) => inDeGroep(i)).concat(eigenTeksten());
     }
 
     function rij(item) {
-      const s = staat(item.t);
+      const s = staat(item);
       const r = el('div', 'pk-rij' + (s.af ? ' af' : '') + (gekozen === item.t ? ' pk-gekozen' : ''));
-      const b = knop('pk-plek', null, () => { if (gekozen === item.t && !s.af) gekozen = null; vink(item.t, item.eigen); });
+      const b = knop('pk-plek', null, () => { if (gekozen === item.t && !s.af) gekozen = null; vink(item); });
       b.setAttribute('aria-pressed', String(Boolean(s.af)));
       b.append(el('span', 'pk-vink', s.af ? '✓' : ''), el('span', 'pk-tekst', item.t));
       if (s.af) b.append(el('span', 'pk-datum', datum(s.af)));
@@ -134,7 +141,7 @@
     function teken() {
       if (!bezig) return;
       const alle = alleTeksten();
-      const af = alle.filter((x) => staat(x.t).af).length;
+      const af = alle.filter((x) => staat(x).af).length;
       self.__plekken = { regels, af, totaal: alle.length };   // voor tests
       kop.textContent = '';
       const balk = el('div', 'pk-balk');
@@ -151,19 +158,18 @@
       filterKnoppen.forEach((b) => b.classList.toggle('aan', b.dataset.f === filter));
 
       lijst.textContent = '';
-      const past = (item) => filter === 'alles' || (filter === 'af') === Boolean(staat(item.t).af);
-      const delen = groepen().map((g) => ({ naam: g.naam, items: g.plekken.map((t) => ({ t })) }));
-      delen.push({ naam: 'Eigen plekken', items: eigenTeksten(), eigen: true });
+      const past = (item) => filter === 'alles' || (filter === 'af') === Boolean(staat(item).af);
+      const delen = groepen().map((g, i) => ({ naam: g.naam, items: inDeGroep(i) }));
+      delen.push({ naam: 'Eigen plekken', items: eigenTeksten() });
       delen.forEach((g) => {
         const items = g.items.filter(past);
-        if (!items.length && !(g.eigen && filter === 'alles')) return;
+        if (!items.length) return;
         const blok = el('div', 'pk-groep');
-        const gaf = g.items.filter((x) => staat(x.t).af).length;
+        const gaf = g.items.filter((x) => staat(x).af).length;
         const h = el('div', 'pk-groep-kop');
         h.append(el('span', '', g.naam), el('span', 'pk-groep-tel', g.items.length ? `${gaf}/${g.items.length}` : ''));
         blok.append(h);
         items.forEach((item) => blok.append(rij(item)));
-        if (g.eigen && !g.items.length) blok.append(el('p', 'pk-leeg', 'Nog geen eigen plekken. Verzin er maar een 😁'));
         lijst.append(blok);
       });
     }
@@ -182,6 +188,7 @@
         }));
         if (!bezig || mijn !== ronde) return;
         regels = uit;
+        geladen = true;
         teken();
       };
       ref.on('value', luister);
@@ -191,8 +198,12 @@
       lijst.append(el('p', 'dw-wacht', 'Geen verbinding. Probeer het zo nog eens 🥲'));
     });
 
+    let geladen = false;
+    const stopKaarten = Kaarten.bijWijziging(() => { if (geladen) teken(); });
+
     return () => {
       bezig = false;
+      stopKaarten();
       if (ref && luister) ref.off('value', luister);
       delete self.__plekken;
     };

@@ -46,6 +46,17 @@ const sleutel = await crypto.subtle.deriveKey(
   { name: 'PBKDF2', salt: zout, iterations: ITER, hash: 'SHA-256' },
   basis, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'],
 );
+// Een andere code dan eerst? Dan stoppen: de lijsten in de database zouden
+// onleesbaar worden. Echt een nieuwe code: zet ook KOPPEL_NIEUW=1.
+if (fs.existsSync(DOEL) && !process.env.KOPPEL_NIEUW) {
+  const oud = JSON.parse(/self\.KOPPEL_GEHEIM = ([\s\S]*);/.exec(fs.readFileSync(DOEL, 'utf8'))[1]);
+  try {
+    await crypto.subtle.decrypt({ name: 'AES-GCM', iv: Buffer.from(oud.iv, 'base64') }, sleutel, Buffer.from(oud.data, 'base64'));
+  } catch (e) {
+    console.error('Dit is niet dezelfde code als eerst. Er is niets veranderd.');
+    process.exit(1);
+  }
+}
 const iv = crypto.getRandomValues(new Uint8Array(12));
 const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, sleutel, new TextEncoder().encode(JSON.stringify(inhoud)));
 

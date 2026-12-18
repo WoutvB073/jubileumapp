@@ -4265,7 +4265,8 @@ html[data-thema="donker"] .zj-optie { background: rgba(38, 30, 39, 0.94); color:
 .pk-weg { flex: none; min-width: 44px; padding: 0 10px; border-radius: 14px; background: rgba(214, 38, 94, 0.06); color: var(--tekst-zacht); font-size: 20px; font-weight: 800; }
 .pk-weg.zeker { background: #d6265e; color: #fff; font-size: 14px; }
 .pk-leeg { margin: 0; padding: 4px 6px; color: var(--tekst-zacht); font-weight: 700; }
-.pk-nieuw { display: flex; gap: 8px; }
+.pk-nieuw { display: flex; flex-wrap: wrap; gap: 8px; }
+.pk-nieuw .kb-keuze { flex: 1 0 100%; }
 .pk-invoer {
   flex: 1;
   min-width: 0;
@@ -4278,6 +4279,58 @@ html[data-thema="donker"] .zj-optie { background: rgba(38, 30, 39, 0.94); color:
   font-size: 16px;
 }
 .pk-voeg { flex: none; width: auto; margin: 0; padding: 0 18px; }
+
+/* Koppelspellen: Kaarten beheren */
+.kb-titel { margin: 0; text-align: center; }
+.kb-nieuw, .kb-open { margin: 0; }
+.kb-balk { display: grid; gap: 8px; }
+.kb-zoek { width: 100%; -webkit-appearance: none; appearance: none; }
+.kb-keuze {
+  width: 100%;
+  padding: 13px 40px 13px 16px;
+  border: 2px solid rgba(214, 38, 94, 0.25);
+  border-radius: 999px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--vlak) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d6265e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 16px center / 12px;
+  color: var(--tekst);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+}
+.kb-lijst { display: grid; gap: 10px; }
+.kb-aantal { margin: 0; text-align: center; font-size: 13.5px; font-weight: 800; color: var(--tekst-zacht); }
+.kb-kaart { display: grid; gap: 6px; padding: 14px; border-radius: 18px; background: rgba(var(--vlak-rgb), 0.94); box-shadow: var(--schaduw-klein); }
+.kb-tekst { margin: 0; font-weight: 800; line-height: 1.35; color: var(--tekst); overflow-wrap: anywhere; }
+.kb-waar { margin: 0; font-size: 13px; font-weight: 700; color: var(--tekst-zacht); }
+.kb-knoppen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.kb-knop { min-height: 44px; border-radius: 999px; background: rgba(214, 38, 94, 0.1); color: var(--tekst); font-weight: 800; font-size: 15px; }
+.kb-knop.zeker { background: #d6265e; color: #fff; }
+.kb-form { display: grid; gap: 14px; padding: 18px 16px; border-radius: var(--rond); background: rgba(var(--vlak-rgb), 0.94); box-shadow: var(--schaduw-klein); }
+.kb-deel { display: grid; gap: 6px; }
+.kb-label { font-size: 14px; font-weight: 900; color: var(--tekst-zacht); }
+.kb-pillen, .kb-namen { display: flex; flex-wrap: wrap; gap: 8px; }
+.kb-pil { flex: 1 1 auto; min-height: 44px; padding: 0 12px; border-radius: 999px; background: rgba(214, 38, 94, 0.1); color: var(--tekst); font-weight: 800; font-size: 15px; }
+.kb-pil.aan { background: linear-gradient(120deg, #7a2b52, #d6265e); color: #fff; }
+.kb-tekstvak {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 2px solid rgba(214, 38, 94, 0.25);
+  border-radius: 16px;
+  background: var(--vlak);
+  color: var(--tekst);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: none;
+}
+.kb-tekstvak:focus, .kb-zoek:focus { outline: none; border-color: #d6265e; }
+.kb-naam { flex: 1 1 auto; min-height: 44px; padding: 0 12px; border-radius: 14px; background: linear-gradient(120deg, #a98be6, #7a5bc4); color: #fff; font-weight: 800; font-size: 14px; }
+.kb-voorbeeld { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--tekst-zacht); }
+.kb-voorbeeld:empty { display: none; }
+.kb-form .knop { margin: 0; }
+.kb-form .uno-wissel { justify-self: center; }
 
 /* Koppelspellen: Standjes-kraskaart */
 .sk-teller { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 999px; background: rgba(var(--vlak-rgb), 0.92); box-shadow: var(--schaduw-klein); color: var(--tekst); font-weight: 900; }

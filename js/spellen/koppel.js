@@ -73,6 +73,10 @@
       lijst.append(k);
     });
     hub.append(lijst);
+    if (open) {
+      hub.append(knop('knop zacht kb-open', '✏️ Kaarten beheren', () => { hubOpen = false; startEigen(Koppel.beheer); }));
+      Kaarten.begin();
+    }
     if (open) hub.append(knop('uno-wissel kp-slot', '🔒 Weer op slot', () => Kluis.opSlot()));
     wortel.append(hub);
   }
@@ -124,6 +128,9 @@
       lokaal, NIVEAUS, beideOpen, el, knop, ander,
       inhoud: (niveau) => inhoud(d.id, niveau),
       geheim: () => (Kluis.inhoud() || {})[d.id] || null,
+      // Kaarten van een groep (zie kaarten.js). Onze eigen kaarten doen alleen mee
+      // als iedereen die meedoet de code heeft, anders kan de ander ze niet lezen.
+      kaarten: (groep) => Kaarten.lijst(groep, beideOpen),
       // Niveau kiezen: zonder code alleen een Begin-knop (Soft), met code
       // Soft t/m Extreem (+ Mix). Online pas als we allebei de code hebben.
       niveauKiezer({ mix, opKies, begin = 'Beginnen' }) {
@@ -315,6 +322,16 @@
     actief.opnieuw();
   }
 
+  // Een kaart toegevoegd, aangepast of verwijderd (hier of op de andere telefoon):
+  // het open spel opnieuw tekenen, maar niet midden in een gebaar of het draaien
+  let kaartKlok = null;
+  function opKaarten() {
+    clearTimeout(kaartKlok);
+    if (!actief || actief.def.modi === false) return;   // Plekken en Beheren luisteren zelf
+    if (actief.def.druk && actief.def.druk()) { kaartKlok = setTimeout(opKaarten, 500); return; }
+    actief.opnieuw();
+  }
+
   /* ---------- aanmelden ---------- */
   function spel(d) {
     defs[d.id] = d;
@@ -341,7 +358,7 @@
       api = spelApi;
       wortel = doel;
       luisterNaarTitel();
-      weg.push(Kluis.bijWijziging(opKluis));
+      weg.push(Kluis.bijWijziging(opKluis), Kaarten.bijWijziging(opKaarten), () => clearTimeout(kaartKlok));
       toonHub();
     },
     stop() {

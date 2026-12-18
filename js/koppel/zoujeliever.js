@@ -27,19 +27,16 @@
   }
   function trek(lijst, n) {
     const weg = gehad(n);
-    let over = lijst.map((_, i) => i).filter((i) => !weg.has(i));
-    if (!over.length) { bewaar(n, []); over = lijst.map((_, i) => i); }
+    let over = lijst.map((x) => x.id).filter((id) => !weg.has(id));
+    if (!over.length) { bewaar(n, []); over = lijst.map((x) => x.id); }
     return over[Math.floor(Math.random() * over.length)];
   }
-  function markeer(n, i, totaal) {
+  function markeer(n, id, lijst) {
     const weg = gehad(n);
-    weg.add(i);
-    bewaar(n, weg.size >= totaal ? [] : [...weg]);
+    weg.add(id);
+    bewaar(n, lijst.every((x) => weg.has(x.id)) ? [] : [...weg]);
   }
-  const lijstVan = (ctx, n) => {
-    const d = ctx.inhoud(n);
-    return Array.isArray(d) ? d : null;
-  };
+  const lijstVan = (ctx, n) => ctx.kaarten(`zjl-${n}`);
 
   /* ---------- zetten ---------- */
   function nieuweVraag(ctx, alleenEerste) {
@@ -48,7 +45,7 @@
       if (s.fase !== 'vraag' || (alleenEerste && s.vraag)) return undefined;
       const n = s.niveau === -1 ? mix[Math.floor(Math.random() * mix.length)] : s.niveau;
       const lijst = lijstVan(ctx, n);
-      if (!lijst) return undefined;
+      if (!lijst || !lijst.length) return undefined;
       const k = (s.k || 0) + 1;
       s.vraag = { n, i: trek(lijst, n), k };
       s.k = k;
@@ -99,12 +96,13 @@
     }
 
     const lijst = lijstVan(ctx, s.vraag.n);
-    const regel = lijst ? lijst[s.vraag.i] : null;
+    const gevonden = lijst ? Kaarten.zoek(`zjl-${s.vraag.n}`, s.vraag.i) : null;
+    const regel = gevonden ? gevonden.r : null;
     if (lijst && getoond !== `${s.potje}:${s.vraag.k}`) {
       getoond = `${s.potje}:${s.vraag.k}`;
-      markeer(s.vraag.n, s.vraag.i, lijst.length);
+      markeer(s.vraag.n, s.vraag.i, lijst);
     }
-    const [a, b] = regel ? regel.split(' | ') : ['…', '…'];
+    const [a, b] = regel ? regel.split(' | ') : [Kaarten.mist(), '…'];
     const keuze = s.keuze || {};
     const gekozen = (n) => keuze[n] === 0 || keuze[n] === 1;
     const allebei = gekozen('wout') && gekozen('davinia');

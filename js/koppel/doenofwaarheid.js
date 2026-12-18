@@ -18,17 +18,9 @@
   let getoond = null;      // welke kaart al gemarkeerd is (k)
   let laatsteK = null;     // voor de omdraai-animatie
 
-  function lees(kaart) {
-    const m = /^(?:([WD]):)?(?:(\d+)\|)?([\s\S]*)$/.exec(kaart || '');
-    return { wie: m[1] || null, tijd: m[2] ? Number(m[2]) : 0, tekst: m[3] };
-  }
-  const metNamen = (ctx, tekst, wie) => tekst
-    .replace(/\{A\}/g, ctx.NAMEN[wie])
-    .replace(/\{B\}/g, ctx.NAMEN[wie === 'wout' ? 'davinia' : 'wout']);
-  function lijstVan(ctx, niveau, soort) {
-    const d = ctx.inhoud(niveau);
-    return d ? d[soort === 'w' ? 'waarheid' : 'doen'] || null : null;
-  }
+  const { lees, metNamen } = Kaarten;
+  // Alle kaarten: [{ id, r }] (vast en zelf toegevoegd, zie kaarten.js)
+  const lijstVan = (ctx, niveau, soort) => ctx.kaarten(`dow-${soort}-${niveau}`);
 
   /* ---------- stapel zonder herhaling ---------- */
   function gehad(sleutel) {
@@ -39,20 +31,21 @@
   }
   function trek(lijst, sleutel, wie) {
     const letter = wie === 'wout' ? 'W' : 'D';
-    const past = (i) => { const w = lees(lijst[i]).wie; return !w || w === letter; };
+    const mijn = lijst.filter((x) => { const w = lees(x.r).wie; return !w || w === letter; }).map((x) => x.id);
+    if (!mijn.length) return null;
     const weg = gehad(sleutel);
-    let over = lijst.map((_, i) => i).filter((i) => !weg.has(i) && past(i));
+    let over = mijn.filter((id) => !weg.has(id));
     if (!over.length) {
       // Alles voor deze persoon geweest: die kaarten opnieuw (die van de ander blijven liggen)
-      bewaar(sleutel, [...weg].filter((i) => lijst[i] !== undefined && !past(i)));
-      over = lijst.map((_, i) => i).filter(past);
+      bewaar(sleutel, [...weg].filter((id) => !mijn.includes(id)));
+      over = mijn;
     }
     return over[Math.floor(Math.random() * over.length)];
   }
-  function markeer(sleutel, i, totaal) {
+  function markeer(sleutel, id, lijst) {
     const weg = gehad(sleutel);
-    weg.add(i);
-    bewaar(sleutel, weg.size >= totaal ? [] : [...weg]);
+    weg.add(id);
+    bewaar(sleutel, lijst.every((x) => weg.has(x.id)) ? [] : [...weg]);
   }
 
   /* ---------- zetten ---------- */
@@ -63,8 +56,10 @@
       const n = s.niveau === -1 ? mix[Math.floor(Math.random() * mix.length)] : s.niveau;
       const lijst = lijstVan(ctx, n, soort);
       if (!lijst || !lijst.length) return undefined;
+      const i = trek(lijst, `${soort}-${n}`, s.beurt);
+      if (i === null) return undefined;
       const k = (s.k || 0) + 1;
-      s.kaart = { s: soort, n, i: trek(lijst, `${soort}-${n}`, s.beurt), k };
+      s.kaart = { s: soort, n, i, k };
       s.k = k;
       s.fase = 'kaart';
       s.timer = 0;
@@ -126,10 +121,11 @@
       }
     } else if (s.fase === 'kaart' && s.kaart) {
       const lijst = lijstVan(ctx, s.kaart.n, s.kaart.s);
-      const kaart = lijst ? lees(lijst[s.kaart.i]) : null;
+      const gevonden = lijst ? Kaarten.zoek(`dow-${s.kaart.s}-${s.kaart.n}`, s.kaart.i) : null;
+      const kaart = gevonden ? lees(gevonden.r) : null;
       if (lijst && getoond !== `${s.potje}:${s.kaart.k}`) {
         getoond = `${s.potje}:${s.kaart.k}`;
-        markeer(`${s.kaart.s}-${s.kaart.n}`, s.kaart.i, lijst.length);
+        markeer(`${s.kaart.s}-${s.kaart.n}`, s.kaart.i, lijst);
       }
       const nieuw = laatsteK !== s.kaart.k;
       laatsteK = s.kaart.k;
@@ -137,7 +133,7 @@
       const kop = el('div', 'dw-kop');
       kop.append(el('span', 'dw-soort', SOORT[s.kaart.s]));
       if (Kluis.open()) kop.append(el('span', `kp-label kp-n${s.kaart.n}`, ctx.NIVEAUS[s.kaart.n]));
-      k.append(kop, el('p', 'dw-tekst', kaart ? metNamen(ctx, kaart.tekst, s.beurt) : 'Even wachten…'));
+      k.append(kop, el('p', 'dw-tekst', kaart ? metNamen(kaart.tekst, s.beurt) : Kaarten.mist()));
       // Timer
       if (kaart && kaart.tijd) {
         const tijd = el('div', 'dw-timer');

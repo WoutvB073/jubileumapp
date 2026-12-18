@@ -5,7 +5,8 @@
   uitleg (geen plaatjes). Daarna "Gedaan" (gaat in de verzameling) of
   "Nieuwe kaart". Op één telefoon of online (allebei dezelfde kaart,
   ieder krast op de eigen telefoon).
-  De standjes staan versleuteld in geheim.js (prive/standjes.json).
+  De standjes staan versleuteld in geheim.js (prive/standjes.json), en wat we
+  zelf toevoegen of aanpassen in de database (zie kaarten.js).
   De verzameling is gedeeld: koppel/standjes/{pushId} = versleuteld { t: naam, af: datum }.
   Via de kamer gaan alleen kaartnummers.
 */
@@ -52,8 +53,14 @@
     Object.values(verzameling).forEach((r) => { if (!m.has(r.t) || r.af < m.get(r.t)) m.set(r.t, r.af); });
     return m;
   }
-  async function zetInVerzameling(naam) {
-    if (gedaanNamen().has(naam)) return;
+  // Wanneer gedaan (0 = nog niet); een standje kan intussen anders heten
+  function gedaanOp(x, gedaan) {
+    const tijden = [x.r.n, ...(x.oud || [])].map((n) => gedaan.get(n)).filter(Boolean);
+    return tijden.length ? Math.min(...tijden) : 0;
+  }
+  async function zetInVerzameling(x) {
+    const naam = x.r.n;
+    if (gedaanOp(x, gedaanNamen())) return;
     const db = (await Online.start()).db;
     await db.ref(PAD).push().set(await Kluis.versleutel({ t: naam, af: Date.now() }));
   }
@@ -68,23 +75,25 @@
     let weg;
     try { weg = new Set(JSON.parse(localStorage.getItem(STAPEL)) || []); } catch (e) { weg = new Set(); }
     const gedaan = gedaanNamen();
-    const alle = lijst.map((_, i) => i);
+    const alle = lijst.map((x) => x.id);
+    const af = new Set(lijst.filter((x) => gedaanOp(x, gedaan)).map((x) => x.id));
     // Eerst wat we nog niet gedaan én nog niet gezien hebben, dan wat we nog niet gedaan hebben, dan alles
-    let kies = alle.filter((i) => !weg.has(i) && !gedaan.has(lijst[i].n));
-    if (!kies.length) kies = alle.filter((i) => !gedaan.has(lijst[i].n));
+    let kies = alle.filter((i) => !weg.has(i) && !af.has(i));
+    if (!kies.length) kies = alle.filter((i) => !af.has(i));
     if (!kies.length) kies = alle.filter((i) => !weg.has(i));
     if (!kies.length) { weg = new Set(); kies = alle; }
     const i = kies[Math.floor(Math.random() * kies.length)];
     weg.add(i);
-    try { localStorage.setItem(STAPEL, JSON.stringify(weg.size >= lijst.length ? [] : [...weg])); } catch (e) { /* niets */ }
+    try { localStorage.setItem(STAPEL, JSON.stringify(alle.every((id) => weg.has(id)) ? [] : [...weg])); } catch (e) { /* niets */ }
     return i;
   }
-  function nieuweKaart(ctx, alleenEerste) {
-    const lijst = ctx.geheim();
-    if (!lijst) return null;
+  // Met 'na': alleen als die kaart er nog ligt (allebei de telefoons proberen het)
+  function nieuweKaart(ctx, na) {
+    const lijst = ctx.kaarten('standjes');
+    if (!lijst || !lijst.length) return null;
     const i = trek(lijst);
     return ctx.zet((s) => {
-      if (alleenEerste && s.kaart) return undefined;
+      if (na !== undefined && (s.kaart ? s.kaart.k : 0) !== na) return undefined;
       const k = (s.k || 0) + 1;
       s.kaart = { i, k };
       s.k = k;
@@ -211,13 +220,13 @@
     laatsteCtx = ctx;
     luisterMee();
     const { stand: s, el, knop } = ctx;
-    const lijst = ctx.geheim();
+    const lijst = ctx.kaarten('standjes');
     ctx.wortel.textContent = '';
     const scherm = el('div', 'os-scherm kp-scherm sk-scherm');
     scherm.append(ctx.naamBalk());
     const gedaan = gedaanNamen();
     const totaal = lijst ? lijst.length : 0;
-    const telGedaan = lijst ? lijst.filter((x) => gedaan.has(x.n)).length : 0;
+    const telGedaan = lijst ? lijst.filter((x) => gedaanOp(x, gedaan)).length : 0;
 
     // Teller en verzameling
     const tel = knop('sk-teller', null, () => { toonLijst = !toonLijst; hertekenen(); });
@@ -226,13 +235,12 @@
 
     if (toonLijst) {
       const blok = el('div', 'sk-verzameling');
-      const rijen = [...gedaan.entries()].filter(([n]) => lijst && lijst.some((x) => x.n === n)).sort((a, b) => b[1] - a[1]);
+      const rijen = (lijst || []).map((x) => [x, gedaanOp(x, gedaan)]).filter(([, af]) => af).sort((a, b) => b[1] - a[1]);
       if (!rijen.length) blok.append(el('p', 'pk-leeg', 'Nog leeg. Daar gaan we wat aan doen 😁'));
-      rijen.forEach(([n, af]) => {
+      rijen.forEach(([x, af]) => {
         const r = el('div', 'sk-rij');
-        const info = lijst.find((x) => x.n === n);
         const tekst = el('div', 'sk-rij-tekst');
-        tekst.append(el('strong', '', n), el('span', '', info.u));
+        tekst.append(el('strong', '', x.r.n), el('span', '', x.r.u));
         r.append(el('span', 'pk-vink', '✓'), tekst, el('span', 'pk-datum', datum(af)));
         blok.append(r);
       });
@@ -241,18 +249,21 @@
       return;
     }
 
-    if (!s.kaart || !lijst) {
-      if (lijst) nieuweKaart(ctx, true);
+    const gevonden = s.kaart && lijst ? Kaarten.zoek('standjes', s.kaart.i) : null;
+    if (!gevonden) {
+      // Nog geen kaart, of hij is net verwijderd
+      if (lijst && (!s.kaart || Kaarten.geladen())) nieuweKaart(ctx, s.kaart ? s.kaart.k : 0);
       scherm.append(el('p', 'dw-wacht', 'Even schudden…'));
       ctx.wortel.append(scherm);
       return;
     }
 
-    const kaartInfo = lijst[s.kaart.i];
+    const kaartInfo = gevonden.r;
+    const alGedaan = gedaanOp(gevonden, gedaan);
     const kaart = el('div', 'sk-kaart');
     const onder = el('div', 'sk-onder');
     onder.append(el('span', 'sk-ster', '✨'), el('h3', 'sk-naam', kaartInfo.n), el('p', 'sk-uitleg', kaartInfo.u));
-    if (gedaan.has(kaartInfo.n)) onder.append(el('span', 'sk-al', `Al gedaan ✅ ${datum(gedaan.get(kaartInfo.n))}`));
+    if (alGedaan) onder.append(el('span', 'sk-al', `Al gedaan ✅ ${datum(alGedaan)}`));
     kaart.append(onder);
 
     // Kraslaagje: dezelfde kaart = hetzelfde laagje (zodat krassen niet verloren gaat)
@@ -267,10 +278,10 @@
 
     if (kras.klaar) {
       const knoppen = el('div', 'sk-knoppen');
-      const gedaanKnop = knop('knop', gedaan.has(kaartInfo.n) ? 'Nog een keer gedaan ✅' : 'Gedaan ✅', async () => {
+      const gedaanKnop = knop('knop', alGedaan ? 'Nog een keer gedaan ✅' : 'Gedaan ✅', async () => {
         gedaanKnop.disabled = true;
-        try { await zetInVerzameling(kaartInfo.n); } catch (e) { ctx.api.toast('Dat lukte even niet. Heb je internet? 🥲'); gedaanKnop.disabled = false; return; }
-        if (!gedaan.has(kaartInfo.n)) ctx.api.toast('In de verzameling 😍');
+        try { await zetInVerzameling(gevonden); } catch (e) { ctx.api.toast('Dat lukte even niet. Heb je internet? 🥲'); gedaanKnop.disabled = false; return; }
+        if (!alGedaan) ctx.api.toast('In de verzameling 😍');
         nieuweKaart(ctx);
       });
       knoppen.append(gedaanKnop, knop('knop zacht', 'Nieuwe kaart', () => nieuweKaart(ctx)));
@@ -295,6 +306,7 @@
     intro: 'Kras een kaart open. Gedaan? Dan gaat hij in onze verzameling.',
     nieuwPotje: () => ({ kaart: null, k: 0 }),
     bezigMetGebaar: () => krassen,
+    druk: () => krassen,
     teken,
     stop() {
       if (ref && luister) ref.off('value', luister);
