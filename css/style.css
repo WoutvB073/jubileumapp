@@ -4279,3 +4279,42 @@ html[data-thema="donker"] .zj-optie { background: rgba(38, 30, 39, 0.94); color:
   font-size: 16px;
 }
 .pk-voeg { flex: none; width: auto; margin: 0; padding: 0 18px; }
+
+/* Koppelspellen: Standjes-kraskaart */
+.sk-teller { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 999px; background: rgba(var(--vlak-rgb), 0.92); box-shadow: var(--schaduw-klein); color: var(--tekst); font-weight: 900; }
+.sk-teller-pijl { font-size: 13px; color: #d6265e; }
+.sk-kaart {
+  position: relative;
+  min-height: 270px;
+  border-radius: 26px;
+  background: linear-gradient(150deg, #7a2b52, #43203a);
+  box-shadow: var(--schaduw);
+  overflow: hidden;
+}
+.sk-onder { min-height: 270px; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 26px 22px; color: #fff; text-align: center; }
+.sk-ster { font-size: 30px; }
+.sk-naam { margin: 0; font-size: 28px; font-weight: 900; color: #fff; line-height: 1.15; }
+.sk-uitleg { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.45; opacity: 0.95; }
+.sk-al { padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); font-size: 13px; font-weight: 800; }
+.sk-laag { position: absolute; inset: 0; border-radius: inherit; transition: opacity 0.35s ease, transform 0.35s ease; }
+.sk-laag.weg { opacity: 0; transform: scale(1.04); pointer-events: none; }
+.sk-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.sk-schilfer {
+  position: absolute;
+  width: 7px;
+  height: 5px;
+  margin: -3px 0 0 -3px;
+  border-radius: 2px;
+  background: #e2b85c;
+  pointer-events: none;
+  animation: sk-val 0.7s ease-in forwards;
+}
+@keyframes sk-val { to { transform: translate(var(--dx), 70px) rotate(var(--draai)); opacity: 0; } }
+.sk-hint { margin: 0; text-align: center; font-weight: 800; color: var(--tekst-zacht); }
+.sk-knoppen { display: grid; gap: 10px; }
+.sk-knoppen .knop { margin: 0; }
+.sk-verzameling { display: grid; gap: 6px; padding: 12px; border-radius: var(--rond); background: rgba(var(--vlak-rgb), 0.92); box-shadow: var(--schaduw-klein); }
+.sk-rij { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(214, 38, 94, 0.08); color: var(--tekst); }
+.sk-rij .pk-vink { background: #d6265e; margin-top: 2px; }
+.sk-rij-tekst { flex: 1; display: grid; gap: 2px; font-size: 14px; line-height: 1.35; }
+.sk-rij-tekst strong { font-size: 16px; }
